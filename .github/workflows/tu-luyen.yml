@@ -1,0 +1,36 @@
+name: Thượng Cổ Trận Pháp
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *'
+  push:
+    paths:
+      - 'scripts/forge.mjs'
+      - '.github/workflows/tu-luyen.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tu-luyen
+  cancel-in-progress: false
+jobs:
+  forge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cập nhật tu vi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/forge.mjs
+      - name: Lưu bảng tu vi
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/tu-vi.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: cập nhật tu vi"
+            git push
+          fi
